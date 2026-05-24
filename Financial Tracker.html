@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex — Finance Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0ee;
+    --muted: #7a7d85;
+    --hint: #3f424a;
+    --green: #2ecc8a;
+    --green-dim: rgba(46,204,138,0.12);
+    --blue: #4e9eff;
+    --blue-dim: rgba(78,158,255,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --gray-dim: rgba(122,125,133,0.15);
+    --red: #ff5c5c;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; font-size: 15px; }
+  body { min-height: 100vh; padding: 0 0 80px; }
+
+  /* header */
+  header {
+    padding: 32px 32px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 20px;
+  }
+  .logo { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .logo span { color: var(--green); }
+  .header-right { font-size: 12px; color: var(--hint); font-family: 'DM Mono', monospace; }
+
+  /* layout */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* pace banner */
+  #pace-banner { margin: 28px 0 0; }
+  .pace-card {
+    background: var(--green-dim);
+    border: 1px solid rgba(46,204,138,0.2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pace-card.maxed { background: var(--blue-dim); border-color: rgba(78,158,255,0.2); }
+  .pace-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .pace-dot.maxed { background: var(--blue); }
+  .pace-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .pace-text strong { font-weight: 600; }
+  .pace-num { font-family: 'DM Mono', monospace; color: var(--green); font-weight: 500; }
+  .pace-num.blue { color: var(--blue); }
+  .pace-num.amber { color: var(--amber); }
+
+  /* section */
+  .section { margin-top: 32px; }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--hint);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  /* metrics */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+  .metric-value { font-size: 22px; font-weight: 700; color: var(--text); }
+  .metric-sub { font-size: 11px; color: var(--hint); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+  /* settings */
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .setting-item { display: flex; flex-direction: column; gap: 6px; }
+  .setting-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  input[type="number"], input[type="month"], select {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input[type="number"]:focus, input[type="month"]:focus, select:focus { border-color: var(--green); }
+  select option { background: var(--surface2); }
+
+  /* form */
+  .form-row { display: grid; grid-template-columns: 160px 1fr 1fr auto; gap: 10px; align-items: end; }
+  .add-btn {
+    background: var(--green);
+    color: #0e0f11;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 20px;
+    cursor: pointer;
+    letter-spacing: .03em;
+    transition: opacity .15s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { opacity: .85; }
+
+  /* table */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .month-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .mtab {
+    padding: 10px 18px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    transition: color .15s, background .15s;
+    background: transparent;
+    border-top: none;
+    border-left: none;
+    border-bottom: none;
+  }
+  .mtab:hover { color: var(--text); background: var(--surface2); }
+  .mtab.active { color: var(--green); background: var(--surface2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--hint); padding: 12px 16px; font-family: 'DM Mono', monospace; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .badge { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; font-family: 'DM Mono', monospace; }
+  .badge-restaurant { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .badge-salesmsg { background: rgba(78,158,255,0.15); color: var(--blue); }
+  .c-green { color: var(--green); }
+  .c-blue { color: var(--blue); }
+  .c-amber { color: var(--amber); }
+  .c-muted { color: var(--muted); }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--hint); font-size: 16px; padding: 2px 4px; border-radius: 4px; transition: color .15s; }
+  .del-btn:hover { color: var(--red); }
+  .empty { text-align: center; padding: 40px; color: var(--hint); font-size: 13px; font-family: 'DM Mono', monospace; }
+
+  /* progress bars */
+  .prog-list { display: flex; flex-direction: column; gap: 16px; }
+  .prog-item {}
+  .prog-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .prog-name { font-size: 13px; color: var(--text); }
+  .prog-nums { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .prog-pct { font-weight: 600; color: var(--text); margin-left: 6px; }
+  .prog-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width .4s cubic-bezier(.4,0,.2,1); }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    header { padding: 20px 16px 16px; }
+    .container { padding: 0 16px; }
+    .settings-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr 1fr; }
+    .form-row .add-btn { grid-column: span 2; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Alex <span>/</span> Finance</div>
+  <div class="header-right" id="header-date"></div>
+</header>
+
+<div class="container">
+
+  <div id="pace-banner"></div>
+
+  <div class="section">
+    <div class="section-label">All-time totals</div>
+    <div class="metrics" id="metrics"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Settings</div>
+    <div class="table-wrap" style="padding:16px 20px;">
+      <div class="settings-grid">
+        <div class="setting-item">
+          <div class="setting-label">Weeks until Aug 14</div>
+          <input type="number" id="weeks-left" value="11" min="1" step="1" oninput="render()">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Roth IRA target ($)</div>
+          <input type="number" id="roth-target" value="7000" min="0" step="100" oninput="render()">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Personal spending %</div>
+          <input type="number" id="personal-pct" value="20" min="0" max="50" step="1" oninput="render()">
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;">Update weeks remaining each time you log. Everything recalculates automatically.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Log a paycheck</div>
+    <div class="table-wrap" style="padding:16px 20px;">
+      <div class="form-row">
+        <div class="setting-item">
+          <div class="setting-label">Job</div>
+          <select id="job-select">
+            <option value="restaurant">Restaurant</option>
+            <option value="salesmsg">Salesmsg</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Amount ($)</div>
+          <input type="number" id="amount-input" placeholder="e.g. 268.76" min="0" step="0.01">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">Month</div>
+          <input type="month" id="month-input">
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">&nbsp;</div>
+          <button class="add-btn" onclick="addPaycheck()">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Paycheck history</div>
+    <div class="table-wrap">
+      <div class="month-tabs" id="month-tabs"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Job</th>
+            <th>Amount</th>
+            <th>Roth IRA</th>
+            <th>Schwab</th>
+            <th>Personal</th>
+            <th>Emergency</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="entry-tbody"></tbody>
+      </table>
+      <div id="empty-state" class="empty" style="display:none;">No paychecks logged for this month.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Allocation progress</div>
+    <div class="table-wrap" style="padding:20px;">
+      <div class="prog-list" id="progress-section"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const EMERGENCY_TARGET = 500;
+let paychecks = [];
+try { paychecks = JSON.parse(localStorage.getItem('alex_finance_v1') || '[]'); } catch(e) {}
+let activeMonth = null;
+
+function save() { try { localStorage.setItem('alex_finance_v1', JSON.stringify(paychecks)); } catch(e) {} }
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+function fmtDec(n) { return '$' + parseFloat(n).toFixed(2); }
+function getRothTarget() { return parseFloat(document.getElementById('roth-target').value) || 7000; }
+function getPersonalPct() { return (parseFloat(document.getElementById('personal-pct').value) || 20) / 100; }
+function getWeeksLeft() { return parseFloat(document.getElementById('weeks-left').value) || 1; }
+
+function getRothNeeded() {
+  const rothSoFar = paychecks.reduce((s,p) => s + p.roth, 0);
+  return Math.max(0, getRothTarget() - rothSoFar);
+}
+
+function getAvgPaycheck() {
+  if (paychecks.length === 0) return 650;
+  return paychecks.reduce((s,p) => s + p.amount, 0) / paychecks.length;
+}
+
+function allocate(amount) {
+  const personalPct = getPersonalPct();
+  const weeksLeft = getWeeksLeft();
+  const rothNeeded = getRothNeeded();
+  const personal = amount * personalPct;
+  const investable = amount - personal;
+  const totalEmergencySoFar = paychecks.reduce((s,p) => s + p.emergency, 0);
+  const emergencyThis = Math.max(0, Math.min(investable, EMERGENCY_TARGET - totalEmergencySoFar));
+  const afterEmergency = investable - emergencyThis;
+  const avgInvestable = getAvgPaycheck() * (1 - personalPct);
+  const rothPerWeek = weeksLeft > 0 ? rothNeeded / weeksLeft : rothNeeded;
+  const rothFrac = Math.min(1, avgInvestable > 0 ? rothPerWeek / avgInvestable : 1);
+  const roth = Math.min(afterEmergency, afterEmergency * rothFrac);
+  const schwab = Math.max(0, afterEmergency - roth);
+  return { personal, emergency: emergencyThis, roth, schwab };
+}
+
+function getMonths() {
+  return [...new Set(paychecks.map(p => p.month))].sort().reverse();
+}
+
+function addPaycheck() {
+  const job = document.getElementById('job-select').value;
+  const amount = parseFloat(document.getElementById('amount-input').value);
+  const month = document.getElementById('month-input').value;
+  if (!amount || amount <= 0 || !month) { alert('Please fill in amount and month.'); return; }
+  const alloc = allocate(amount);
+  paychecks.push({ id: Date.now(), job, amount, month, ...alloc });
+  save();
+  document.getElementById('amount-input').value = '';
+  activeMonth = month;
+  render();
+}
+
+function deletePaycheck(id) {
+  paychecks = paychecks.filter(p => p.id !== id);
+  save();
+  render();
+}
+
+function render() {
+  const rothTarget = getRothTarget();
+  const rothNeeded = getRothNeeded();
+  const weeksLeft = getWeeksLeft();
+  const personalPct = getPersonalPct();
+  const totalAmount = paychecks.reduce((s,p) => s + p.amount, 0);
+  const totalRoth = paychecks.reduce((s,p) => s + p.roth, 0);
+  const totalSchwab = paychecks.reduce((s,p) => s + p.schwab, 0);
+  const totalPersonal = paychecks.reduce((s,p) => s + p.personal, 0);
+  const totalEmergency = Math.min(paychecks.reduce((s,p) => s + p.emergency, 0), EMERGENCY_TARGET);
+
+  const avgInvestable = getAvgPaycheck() * (1 - personalPct);
+  const rothPerWeek = weeksLeft > 0 ? rothNeeded / weeksLeft : 0;
+  const schwabPerWeek = Math.max(0, avgInvestable - rothPerWeek);
+  const personalPerWeek = getAvgPaycheck() * personalPct;
+
+  const banner = document.getElementById('pace-banner');
+  if (totalRoth >= rothTarget) {
+    banner.innerHTML = `<div class="pace-card maxed" style="margin-top:28px;"><div class="pace-dot maxed"></div><div class="pace-text"><strong>Roth IRA maxed out.</strong> All remaining investing goes straight to Schwab.</div></div>`;
+  } else {
+    banner.innerHTML = `<div class="pace-card" style="margin-top:28px;"><div class="pace-dot"></div><div class="pace-text">
+      This week: put <span class="pace-num">${fmt(rothPerWeek)}</span> into Roth IRA and <span class="pace-num blue">${fmt(schwabPerWeek)}</span> into Schwab. Keep <span class="pace-num amber">${fmt(personalPerWeek)}</span> as spending money.
+      &nbsp;&nbsp;<span style="color:var(--muted);">${fmt(rothNeeded)} left to reach ${fmt(rothTarget)} over ${weeksLeft} week${weeksLeft!==1?'s':''} remaining.</span>
+    </div></div>`;
+  }
+
+  document.getElementById('metrics').innerHTML = [
+    {label:'Total earned', value:fmt(totalAmount), sub:'full take-home'},
+    {label:'Roth IRA', value:fmt(totalRoth), sub:`of ${fmt(rothTarget)} target`},
+    {label:'Schwab', value:fmt(totalSchwab), sub:'invested'},
+    {label:'Personal', value:fmt(totalPersonal), sub:`${Math.round(personalPct*100)}% per paycheck`},
+    {label:'Emergency fund', value:fmt(totalEmergency), sub:'of $500 target'},
+  ].map(m => `<div class="metric"><div class="metric-label">${m.label}</div><div class="metric-value">${m.value}</div><div class="metric-sub">${m.sub}</div></div>`).join('');
+
+  const months = getMonths();
+  if (!activeMonth || !months.includes(activeMonth)) activeMonth = months[0] || null;
+  const tabsEl = document.getElementById('month-tabs');
+  tabsEl.innerHTML = months.map(m => {
+    const label = new Date(m+'-02').toLocaleString('default',{month:'short',year:'numeric'});
+    return `<button class="mtab ${m===activeMonth?'active':''}" onclick="setMonth('${m}')">${label}</button>`;
+  }).join('');
+
+  const filtered = paychecks.filter(p => p.month === activeMonth);
+  const tbody = document.getElementById('entry-tbody');
+  const empty = document.getElementById('empty-state');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(p => `
+      <tr>
+        <td><span class="badge badge-${p.job}">${p.job==='restaurant'?'Restaurant':'Salesmsg'}</span></td>
+        <td>${fmtDec(p.amount)}</td>
+        <td class="c-green">${fmt(p.roth)}</td>
+        <td class="c-blue">${fmt(p.schwab)}</td>
+        <td class="c-amber">${fmt(p.personal)}</td>
+        <td class="c-muted">${fmt(p.emergency)}</td>
+        <td><button class="del-btn" onclick="deletePaycheck(${p.id})" title="Delete">×</button></td>
+      </tr>
+    `).join('');
+  }
+
+  const bars = [
+    {label:'Roth IRA', current:totalRoth, target:rothTarget, color:'var(--green)', showTarget:true},
+    {label:'Schwab brokerage', current:totalSchwab, target:null, color:'var(--blue)', showTarget:false},
+    {label:'Personal spending', current:totalPersonal, target:null, color:'var(--amber)', showTarget:false},
+    {label:'Emergency fund', current:totalEmergency, target:EMERGENCY_TARGET, color:'var(--muted)', showTarget:true},
+  ];
+  document.getElementById('progress-section').innerHTML = bars.map(b => {
+    const pct = b.showTarget ? Math.min(100, Math.round((b.current/(b.target||1))*100)) : 100;
+    const rightLabel = b.showTarget
+      ? `${fmt(b.current)} / ${fmt(b.target)} <span class="prog-pct">${pct}%</span>`
+      : `<span style="font-family:'DM Mono',monospace;">${fmt(b.current)}</span>`;
+    return `<div class="prog-item">
+      <div class="prog-header">
+        <div class="prog-name">${b.label}</div>
+        <div class="prog-nums">${rightLabel}</div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${b.color};"></div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+
+function setMonth(m) { activeMonth = m; render(); }
+
+const now = new Date();
+document.getElementById('month-input').value = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+render();
+</script>
+</body>
+</html>
